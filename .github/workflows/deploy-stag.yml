@@ -1,0 +1,93 @@
+name: DHC Staging CI/CD
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    branches:
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    # 테스트에 필요한 외부 서비스
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: dhc
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+      rabbitmq:
+        image: rabbitmq:4-management
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd="rabbitmq-diagnostics -q ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    # CI 전용 테스트 환경변수
+    env:
+      DB_URL: jdbc:mysql://127.0.0.1:3306/dhc
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+
+      RABBITMQ_HOST: localhost
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      RABBITMQ_VIRTUAL_HOST: /
+      RABBITMQ_SSL_ENABLED: false
+
+      JWT_SECRET: github-actions-test-secret-key-12345678901234567890
+
+      ADMIN01_USERNAME: testadmin01
+      ADMIN01_PASSWORD: testpassword01
+      ADMIN02_USERNAME: testadmin02
+      ADMIN02_PASSWORD: testpassword02
+      ADMIN03_USERNAME: testadmin03
+      ADMIN03_PASSWORD: testpassword03
+      ADMIN04_USERNAME: testadmin04
+      ADMIN04_PASSWORD: testpassword04
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission for Gradle Wrapper
+        run: chmod +x gradlew
+
+      - name: Build and Test
+        run: ./gradlew clean build
