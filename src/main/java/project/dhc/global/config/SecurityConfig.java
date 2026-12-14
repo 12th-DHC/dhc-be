@@ -38,8 +38,6 @@ public class SecurityConfig {
                         .requestMatchers("/auth/users/login").permitAll() // 학생 로그인
                         .requestMatchers("/auth/admin/login").permitAll() // 관리자 로그인
                         .requestMatchers("/auth/refresh").permitAll() // 토큰 재발급
-                        .requestMatchers("/auth/users/logout").permitAll() // 학생 로그아웃
-                        .requestMatchers("/auth/admin/logout").permitAll() // 관리자 로그아웃
                         .requestMatchers("/auth/admin/**").hasRole("ADMIN")
                         .requestMatchers("/auth/users/**").hasRole("USER")
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll() // 스웨거
