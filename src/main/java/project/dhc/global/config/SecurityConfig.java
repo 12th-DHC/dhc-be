@@ -1,17 +1,24 @@
 package project.dhc.global.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import project.dhc.global.exception.ErrorResponse;
+import project.dhc.global.exception.ErrorCode;
 import project.dhc.global.security.JWTAuthenticationFilter;
 import project.dhc.global.util.JwtTokenProvider;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
+
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Configuration // Spring에서 사용할 객체(Bean)를 만들어서 등록하는 곳
@@ -19,6 +26,7 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final ObjectMapper objectMapper;
 
     // Spring Security 설정
     @Bean
@@ -44,7 +52,20 @@ public class SecurityConfig {
                         .requestMatchers("/admin/alarm").hasRole("ADMIN")
                         .anyRequest().authenticated() // 그 외 모든 API는 로그인 필요
                 )
-        // JWT 인증 필터를 Spring Security 필터 순서에 등록
+                .exceptionHandling(exception -> exception
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+
+                            ErrorResponse errorResponse =
+                                    ErrorResponse.from(ErrorCode.FORBIDDEN);
+
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+
+                            objectMapper.writeValue(response.getWriter(), errorResponse);
+                        })
+                )
+                // JWT 인증 필터를 Spring Security 필터 순서에 등록
                 .addFilterBefore(
                         new JWTAuthenticationFilter(jwtTokenProvider), UsernamePasswordAuthenticationFilter.class
                 );

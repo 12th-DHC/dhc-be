@@ -15,6 +15,8 @@ public enum ErrorCode {
 	INVALID_PASSWORD(401, "INVALID_PASSWORD", "비밀번호가 올바르지 않습니다."),
 	INVALID_REFRESH_TOKEN(401, "INVALID_REFRESH_TOKEN", "존재하지 않거나 유효하지 않는 refresh Token입니다."),
 
+	FORBIDDEN(403, "FORBIDDEN", "접근 권한이 없습니다."),
+
 	NOT_FOUND(404, "NOT_FOUND", "리소스를 찾을 수 없습니다."),
 	ADMIN_NOT_FOUND(404, "ADMIN_NOT_FOUND", "관리자 계정이 존재하지 않습니다."),
 	ROOM_NOT_FOUND(404, "ROOM_NOT_FOUND", "존재하지 않는 호실입니다."),
