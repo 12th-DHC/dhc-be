@@ -3,6 +3,7 @@ package project.dhc.global.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,98 +12,70 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.format.DateTimeParseException;
-import java.util.List;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse<List<FieldErrorDto>>> handleValidException(MethodArgumentNotValidException e) {
+    public ResponseEntity<ErrorResponse> handleValidException(
+            MethodArgumentNotValidException e) {
         ErrorCode errorCode = ErrorCode.NOT_VALID_DTO_ERR;
-        List<FieldErrorDto> details = e.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(fieldError -> new FieldErrorDto(
-                        fieldError.getField(),
-                        fieldError.getDefaultMessage()
-                ))
-                .toList();
-        
-        ErrorResponse<List<FieldErrorDto>> response = ErrorResponse.from(details);
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+        return createResponse(errorCode);
     }
 
     @ExceptionHandler(DateTimeParseException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleDateTimeParseException(DateTimeParseException e) {
-        ErrorCode errorCode = ErrorCode.NOT_VALID_DTO_ERR;
-
-        ErrorResponse<Void> response = ErrorResponse.from(errorCode);
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+    public ResponseEntity<ErrorResponse> handleDateTimeParseException(
+            DateTimeParseException e) {
+        return createResponse(ErrorCode.NOT_VALID_DTO_ERR);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException e) {
-        ErrorCode errorCode = ErrorCode.NOT_VALID_DTO_ERR;
-
-        ErrorResponse<Void> response = ErrorResponse.from(errorCode);
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
+            MethodArgumentTypeMismatchException e) {
+        return createResponse(ErrorCode.NOT_VALID_DTO_ERR);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleMissingServletRequestParameterException(
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestParameterException(
             MissingServletRequestParameterException e) {
-        ErrorCode errorCode = ErrorCode.NOT_VALID_DTO_ERR;
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(ErrorResponse.from(errorCode));
+        return createResponse(ErrorCode.NOT_VALID_DTO_ERR);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
-        ErrorCode errorCode = ErrorCode.NOT_VALID_DTO_ERR;
-
-        ErrorResponse<Void> response = ErrorResponse.from(errorCode);
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(
+            HttpMessageNotReadableException e) {
+        return createResponse(ErrorCode.NOT_VALID_DTO_ERR);
     }
 
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleBusinessException(BusinessException e) {
-        ErrorCode errorCode = e.getErrorCode();
-        ErrorResponse<Void> response = ErrorResponse.from(errorCode);
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+    public ResponseEntity<ErrorResponse> handleBusinessException(
+            BusinessException e) {
+        return createResponse(e.getErrorCode());
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse<Void>> handleNoResourceFoundException(
-            NoResourceFoundException e
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
+            NoResourceFoundException e) {
+        return createResponse(ErrorCode.NOT_FOUND);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupportedException(
+            HttpRequestMethodNotSupportedException e
     ) {
-
-        ErrorCode errorCode = ErrorCode.NOT_FOUND;
-
-        ErrorResponse<Void> response =
-                ErrorResponse.from(errorCode);
-
-        return ResponseEntity
-                .status(errorCode.getStatusCode())
-                .body(response);
+        return createResponse(ErrorCode.METHOD_NOT_ALLOWED);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse<Void>> handleException(Exception e) {
+    public ResponseEntity<ErrorResponse> handleException(Exception e) {
         log.error("Unhandled exception: ", e);
-        ErrorResponse<Void> response = ErrorResponse.from(ErrorCode.INTERNAL_SERVER_ERR);
-        return ResponseEntity
-                .status(ErrorCode.INTERNAL_SERVER_ERR.getStatusCode())
-                .body(response);
+        return createResponse(ErrorCode.INTERNAL_SERVER_ERR);
+    }
+
+    private ResponseEntity<ErrorResponse> createResponse(ErrorCode errorCode) {
+        ErrorResponse response = ErrorResponse.from(errorCode);
+
+        return ResponseEntity.status(errorCode.getStatusCode()).body(response);
     }
 }
