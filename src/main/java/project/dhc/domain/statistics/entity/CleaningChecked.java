@@ -1,4 +1,4 @@
-package project.dhc.statistics.entity;
+package project.dhc.domain.statistics.entity;
 
 
 import jakarta.persistence.*;

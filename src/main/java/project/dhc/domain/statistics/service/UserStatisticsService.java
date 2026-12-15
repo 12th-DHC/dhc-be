@@ -1,13 +1,13 @@
 
-package project.dhc.statistics.service;
+package project.dhc.domain.statistics.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import project.dhc.domain.cleaning.CleaningCheck;
 import project.dhc.domain.cleaning.CleaningCheckRepository;
-import project.dhc.statistics.dto.request.StatisticsRequest;
-import project.dhc.statistics.dto.response.WeeklyUserStatisticsResponse;
+import project.dhc.domain.statistics.dto.request.StatisticsRequest;
+import project.dhc.domain.statistics.dto.response.WeeklyUserStatisticsResponse;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;

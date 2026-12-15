@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/users/**").hasRole("USER")
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll() // 스웨거
                         .requestMatchers("/admin/alarm").hasRole("ADMIN")
+                        .requestMatchers("/admin/statistics/incomplete-rooms", "/admin/statistics/rooms").hasRole("ADMIN")
                         .anyRequest().authenticated() // 그 외 모든 API는 로그인 필요
                 )
                 .exceptionHandling(exception -> exception

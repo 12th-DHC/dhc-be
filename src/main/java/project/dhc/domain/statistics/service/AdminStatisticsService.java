@@ -1,4 +1,4 @@
-package project.dhc.statistics.service;
+package project.dhc.domain.statistics.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -7,19 +7,27 @@ import project.dhc.domain.cleaning.CleaningCheck;
 import project.dhc.domain.cleaning.CleaningCheckRepository;
 import project.dhc.domain.user.entity.Room;
 import project.dhc.domain.user.repository.RoomRepository;
-import project.dhc.statistics.dto.request.StatisticsRequest;
-import project.dhc.statistics.dto.response.DailyStatisticsResponse;
-import project.dhc.statistics.dto.response.WeeklyStatisticsResponse;
+import project.dhc.global.exception.BusinessException;
+import project.dhc.global.exception.ErrorCode;
+import project.dhc.domain.statistics.dto.request.StatisticsRequest;
+import project.dhc.domain.statistics.dto.response.DailyStatisticsResponse;
+import project.dhc.domain.statistics.dto.response.IncompleteRoomsResponse;
+import project.dhc.domain.statistics.dto.response.IncompleteRoomsResponse.IncompleteRoom;
+import project.dhc.domain.statistics.dto.response.RoomNumbersResponse;
+import project.dhc.domain.statistics.dto.response.WeeklyStatisticsResponse;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +35,41 @@ public class AdminStatisticsService {
 
     private final CleaningCheckRepository cleaningCheckRepository;
     private final RoomRepository roomRepository;
+
+    @Transactional(readOnly = true)
+    public RoomNumbersResponse.Data getRoomNumbers(String prefix) {
+        if (!prefix.matches("[0-9]+")) {
+            throw new BusinessException(ErrorCode.NOT_VALID_DTO_ERR);
+        }
+
+        List<Integer> roomNumbers = roomRepository.findAll().stream()
+                .map(Room::getRoomNumber)
+                .filter(roomNumber -> roomNumber.toString().startsWith(prefix))
+                .sorted()
+                .toList();
+
+        return new RoomNumbersResponse.Data(roomNumbers);
+    }
+
+    @Transactional(readOnly = true)
+    public IncompleteRoomsResponse.Data getIncompleteRooms() {
+        Map<Room, Long> incompleteCounts = cleaningCheckRepository.findIncompleteChecksWithRoom()
+                .stream()
+                .collect(Collectors.groupingBy(CleaningCheck::getRoom, Collectors.counting()));
+
+        List<IncompleteRoom> rooms = incompleteCounts.entrySet().stream()
+                .map(entry -> {
+                    Room room = entry.getKey();
+                    List<String> students = Stream.of(room.getAName(), room.getBName())
+                            .filter(name -> name != null && !name.isBlank())
+                            .toList();
+                    return new IncompleteRoom(room.getRoomNumber(), students, entry.getValue());
+                })
+                .sorted(Comparator.comparingInt(IncompleteRoom::roomNumber))
+                .toList();
+
+        return new IncompleteRoomsResponse.Data(rooms);
+    }
 
     // 오늘 통계 조회
     @Transactional(readOnly = true)

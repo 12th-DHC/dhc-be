@@ -1,13 +1,12 @@
-package project.dhc.statistics.controller;
+package project.dhc.domain.statistics.controller;
 
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-import project.dhc.global.response.ApiResponseMessage;
-import project.dhc.statistics.dto.request.StatisticsRequest;
-import project.dhc.statistics.dto.response.WeeklyUserStatisticsResponse;
-import project.dhc.statistics.service.UserStatisticsService;
+import project.dhc.domain.statistics.dto.request.StatisticsRequest;
+import project.dhc.domain.statistics.dto.response.WeeklyUserStatisticsResponse;
+import project.dhc.domain.statistics.service.UserStatisticsService;
 
 import java.util.List;
 
