@@ -1,4 +1,4 @@
-package project.dhc.statistics.dto.response;
+package project.dhc.domain.statistics.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

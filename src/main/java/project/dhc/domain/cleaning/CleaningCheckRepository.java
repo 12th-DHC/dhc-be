@@ -12,6 +12,13 @@ public interface CleaningCheckRepository extends JpaRepository<CleaningCheck, Lo
     @Query("""
             select c from CleaningCheck c
             join fetch c.room
+            where c.aPassed = false or c.bPassed = false
+            """)
+    List<CleaningCheck> findIncompleteChecksWithRoom();
+
+    @Query("""
+            select c from CleaningCheck c
+            join fetch c.room
             where c.date between :startDate and :endDate
             order by c.room.roomNumber, c.date, c.recordId
             """)

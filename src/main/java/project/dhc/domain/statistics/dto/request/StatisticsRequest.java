@@ -1,4 +1,4 @@
-package project.dhc.statistics.dto.request;
+package project.dhc.domain.statistics.dto.request;
 
 
 import lombok.Getter;

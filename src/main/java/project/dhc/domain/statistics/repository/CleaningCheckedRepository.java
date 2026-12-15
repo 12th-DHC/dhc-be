@@ -1,7 +1,7 @@
-package project.dhc.statistics.repository;
+package project.dhc.domain.statistics.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import project.dhc.statistics.entity.CleaningChecked;
+import project.dhc.domain.statistics.entity.CleaningChecked;
 
 import java.time.LocalDate;
 import java.util.List;
