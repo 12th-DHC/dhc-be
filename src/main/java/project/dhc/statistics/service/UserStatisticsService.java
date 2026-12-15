@@ -1,13 +1,13 @@
-package project.dhc.statistics.service;
 
+package project.dhc.statistics.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import project.dhc.domain.cleaning.CleaningCheck;
+import project.dhc.domain.cleaning.CleaningCheckRepository;
 import project.dhc.statistics.dto.request.StatisticsRequest;
 import project.dhc.statistics.dto.response.WeeklyUserStatisticsResponse;
-import project.dhc.statistics.entity.CleaningChecked;
-import project.dhc.statistics.repository.CleaningCheckedRepository;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -20,7 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UserStatisticsService {
 
-    private final CleaningCheckedRepository cleaningCheckedRepository;
+    private final CleaningCheckRepository cleaningCheckRepository;
 
     // 주차별 미완료 통계 조회
     @Transactional(readOnly = true)
@@ -59,8 +59,8 @@ public class UserStatisticsService {
                 lastSunday.plusDays(1)
         );
 
-        List<CleaningChecked> checks =
-                cleaningCheckedRepository.findByRoom_RoomNumberAndCheckDateBetween(
+        List<CleaningCheck> checks =
+                cleaningCheckRepository.findByRoomRoomNumberAndDateBetween(
                         roomNumber,
                         firstMonday,
                         lastSunday
@@ -69,17 +69,20 @@ public class UserStatisticsService {
         List<WeeklyUserStatisticsResponse> result = new ArrayList<>();
 
         // 해당 월에 걸쳐 있는 전체 주차 계산
-        for(int week = 1; week <= weekCount; week++) {
+        for (int week = 1; week <= weekCount; week++) {
             LocalDate startDate = firstMonday.plusWeeks(week - 1); // 해당 주 월요일
             LocalDate endDate = startDate.plusDays(6); // 해당 주 일요일
 
             // 미완료 개수
             int incompleteCount = (int) checks.stream()
                     .filter(check ->
-                            !check.getCheckDate().isBefore(startDate)
-                                    && !check.getCheckDate().isAfter(endDate)
+                            !check.getDate().isBefore(startDate)
+                                    && !check.getDate().isAfter(endDate)
                     )
-                    .filter(check -> !check.isPassed())
+                    .filter(check ->
+                            !Boolean.TRUE.equals(check.getAPassed())
+                                    || !Boolean.TRUE.equals(check.getBPassed())
+                    )
                     .count();
 
             result.add(new WeeklyUserStatisticsResponse(
@@ -87,6 +90,7 @@ public class UserStatisticsService {
                     incompleteCount
             ));
         }
+
         return result;
     }
 }

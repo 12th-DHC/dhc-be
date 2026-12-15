@@ -7,7 +7,6 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.List;
 
 public interface CleaningCheckRepository extends JpaRepository<CleaningCheck, Long> {
     @Query("""
@@ -52,5 +51,11 @@ public interface CleaningCheckRepository extends JpaRepository<CleaningCheck, Lo
     Optional<CleaningSearch> findCleaningSearch(
             @Param("roomNumber") int roomNumber,
             @Param("date") LocalDate date
+    );
+
+    List<CleaningCheck> findByRoomRoomNumberAndDateBetween(
+            Integer roomNumber,
+            LocalDate startDate,
+            LocalDate endDate
     );
 }
