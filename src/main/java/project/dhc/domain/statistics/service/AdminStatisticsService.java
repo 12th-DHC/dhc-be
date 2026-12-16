@@ -5,16 +5,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import project.dhc.domain.cleaning.CleaningCheck;
 import project.dhc.domain.cleaning.CleaningCheckRepository;
+import project.dhc.domain.statistics.dto.response.*;
 import project.dhc.domain.user.entity.Room;
 import project.dhc.domain.user.repository.RoomRepository;
 import project.dhc.global.exception.BusinessException;
 import project.dhc.global.exception.ErrorCode;
 import project.dhc.domain.statistics.dto.request.StatisticsRequest;
-import project.dhc.domain.statistics.dto.response.DailyStatisticsResponse;
-import project.dhc.domain.statistics.dto.response.IncompleteRoomsResponse;
 import project.dhc.domain.statistics.dto.response.IncompleteRoomsResponse.IncompleteRoom;
-import project.dhc.domain.statistics.dto.response.RoomNumbersResponse;
-import project.dhc.domain.statistics.dto.response.WeeklyStatisticsResponse;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -69,6 +66,62 @@ public class AdminStatisticsService {
                 .toList();
 
         return new IncompleteRoomsResponse.Data(rooms);
+    }
+
+    // 전체 호실 현황 조회
+    @Transactional(readOnly = true)
+    public List<RoomStatusResponse> getRoomStatuses() {
+
+        List<Room> allRooms = roomRepository.findAll();
+
+        // 전체 청소 기록 조회
+        List<CleaningCheck> allChecks =
+                cleaningCheckRepository.findAllWithRoomByDateBetween(
+                        LocalDate.of(2000, 1, 1),
+                        LocalDate.now()
+                );
+
+        // 호실별 가장 최근 기록
+        Map<Integer, CleaningCheck> latestChecks = getLatestChecksPerRoom(allChecks)
+                .stream()
+                .collect(Collectors.toMap(
+                        check -> check.getRoom().getRoomNumber(),
+                        check -> check
+                ));
+
+        // 기존 미완료 기록 개수 재사용
+        Map<Room, Long> incompleteCounts =
+                cleaningCheckRepository.findIncompleteChecksWithRoom()
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                CleaningCheck::getRoom,
+                                Collectors.counting()
+                        ));
+
+        return allRooms.stream()
+                .map(room -> {
+                    CleaningCheck latest = latestChecks.get(room.getRoomNumber());
+
+                    String status;
+                    if (latest == null) {
+                        status = "기록 없음";
+                    } else if (Boolean.TRUE.equals(latest.getAPassed())
+                            && Boolean.TRUE.equals(latest.getBPassed())) {
+                        status = "완료";
+                    } else {
+                        status = "미완료";
+                    }
+
+                    return RoomStatusResponse.builder()
+                            .roomNumber(room.getRoomNumber())
+                            .aName(room.getAName())
+                            .bName(room.getBName())
+                            .status(status)
+                            .incompleteCount(incompleteCounts.getOrDefault(room, 0L))
+                            .build();
+                })
+                .sorted(Comparator.comparingInt(RoomStatusResponse::getRoomNumber))
+                .toList();
     }
 
     // 오늘 통계 조회
