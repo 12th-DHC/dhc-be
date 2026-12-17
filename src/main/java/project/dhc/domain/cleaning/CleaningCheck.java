@@ -52,11 +52,11 @@ public class CleaningCheck {
     private Room room;
     public void update(CleaningCheckRequest request) {
         this.date = request.getDate();
-        this.aPassed = request.getAPassed();
+        this.aPassed = request.isAFinalPassed();
         this.aNotpassReason = request.getANotpassReason();
         this.aIndPassed = request.getAIndPassed();
         this.aIndNotpassReason = request.getAIndNotpassReason();
-        this.bPassed = request.getBPassed();
+        this.bPassed = request.isBFinalPassed();
         this.bNotpassReason = request.getBNotpassReason();
         this.bIndPassed = request.getBIndPassed();
         this.bIndNotpassReason = request.getBIndNotpassReason();
