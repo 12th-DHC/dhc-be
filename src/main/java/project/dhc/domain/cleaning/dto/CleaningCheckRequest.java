@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
 
@@ -30,4 +31,14 @@ public class CleaningCheckRequest {
 
     private Boolean bIndPassed;
     private String bIndNotpassReason;
+
+    @JsonIgnore
+    public boolean isAFinalPassed() {
+        return Boolean.TRUE.equals(aPassed) && !Boolean.FALSE.equals(aIndPassed);
+    }
+
+    @JsonIgnore
+    public boolean isBFinalPassed() {
+        return Boolean.TRUE.equals(bPassed) && !Boolean.FALSE.equals(bIndPassed);
+    }
 }
