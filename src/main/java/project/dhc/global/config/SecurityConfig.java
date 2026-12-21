@@ -90,7 +90,7 @@ public class SecurityConfig {
                 "https://dhc-fe-dev-admin-web.sungju.xyz",
                 "https://dhc.sungju.xyz/",
                 "https://dhc-admin-web.sungju.xyz/",
-                "https://dhc-admin-pwa.sungju.xyz/"
+                "https://dhc-admin-app.sungju.xyz/ "
         ));
         // 허용할 HTTP Methods
         corsConfiguration.setAllowedMethods(List.of(
