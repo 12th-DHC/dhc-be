@@ -87,7 +87,10 @@ public class SecurityConfig {
                 "http://localhost:5175",
                 "https://dhc-fe-dev-user-pwa.sungju.xyz",
                 "https://dhc-fe-dev-admin-pwa.sungju.xyz",
-                "https://dhc-fe-dev-admin-web.sungju.xyz"
+                "https://dhc-fe-dev-admin-web.sungju.xyz",
+                "https://dhc.sungju.xyz/",
+                "https://dhc-admin-web.sungju.xyz/",
+                "https://dhc-admin-pwa.sungju.xyz/"
         ));
         // 허용할 HTTP Methods
         corsConfiguration.setAllowedMethods(List.of(
